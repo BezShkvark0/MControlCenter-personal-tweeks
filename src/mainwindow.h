@@ -77,7 +77,7 @@ private:
     void setSilentMode();
     void setSuperBatteryMode();
 
-    void setCoolerBoostState(bool enabled) const;
+    void setCoolerBoostState(bool enabled);
 
     QVector<int> getFan1SpeedValues() const;
     QVector<int> getFan2SpeedValues() const;
@@ -94,6 +94,10 @@ private:
     QTimer timerSleepWatcher;
     qint64 timeLastWatcherInterval = 0;
     void timerSleepTimeout();
+
+    QTimer autoCoolerBoostTimer;
+    bool coolerBoostAutoEnabled = false;
+    void autoCoolerBoostTimeout();
 
     void createTrayIcon();
     void createActions();
@@ -140,7 +144,9 @@ private slots:
 
     void on_fnSuperSwapCheckBox_clicked(bool checked) const;
 
-    void on_coolerBoostCheckBox_clicked(bool checked) const;
+    void on_coolerBoostCheckBox_clicked(bool checked);
+    void on_autoCoolerBoostCheckBox_toggled(bool checked);
+    void on_autoCoolerBoostTempSpinBox_valueChanged(int value) const;
 
     void on_keyboardBrightnessSlider_valueChanged(int value) const;
 

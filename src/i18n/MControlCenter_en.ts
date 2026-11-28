@@ -190,6 +190,14 @@ Make sure that either Power Profiles Daemon or TuneD is installed and restart th
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Turn on Cooler Boost when the CPU or GPU temperature goes above this value. It is turned off again once both are 10 °C lower, unless you turned it on yourself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto Cooler Boost above</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Overview</source>
         <translation type="unfinished"></translation>
     </message>

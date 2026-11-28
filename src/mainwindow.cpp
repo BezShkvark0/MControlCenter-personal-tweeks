@@ -22,6 +22,7 @@
 #include "settings.h"
 #include <QTimer>
 #include <QMessageBox>
+#include <algorithm>
 
 Operate operate;
 PowerMonitor powerMonitor;
@@ -30,6 +31,8 @@ bool isActive = false;
 bool isUpdateDataError = false;
 
 QTimer *realtimeUpdateTimer = new QTimer;
+
+const int autoCoolerBoostHysteresis = 10;
 
 MainWindow::MainWindow(QWidget *parent)
         : QMainWindow(parent), ui(new Ui::MainWindow) {
@@ -175,12 +178,21 @@ MainWindow::MainWindow(QWidget *parent)
     timerSleepWatcher.setInterval(10 * 1000);
     timerSleepWatcher.start();
 
+    // Unlike realtimeUpdateTimer, keeps running while the window is hidden in the tray
+    connect(&autoCoolerBoostTimer, &QTimer::timeout, this, &MainWindow::autoCoolerBoostTimeout);
+    autoCoolerBoostTimer.setInterval(2 * 1000);
+    autoCoolerBoostTimer.start();
+
     ui->QtVersionValue->setText(QT_VERSION_STR);
     ui->versionValueLabel->setText(MControlCenter_VERSION);
     ui->autoAcDcProfilesGroupBox->setChecked(s.getValue("Settings/autoAcDcProfilesState").toBool());
     ui->userModeOnBatteryComboBox->setCurrentIndex(s.getValue("Settings/UserModeOnBattery").toInt());
     ui->userModeOnChargerComboBox->setCurrentIndex(s.getValue("Settings/UserModeOnCharger").toInt());
     ui->autoPPDCheckBox->setChecked(s.getValue("Settings/autoPPDstate").toBool());
+    if (s.isValueExist("Settings/autoCoolerBoostState"))
+        ui->autoCoolerBoostCheckBox->setChecked(s.getValue("Settings/autoCoolerBoostState").toBool());
+    if (s.isValueExist("Settings/autoCoolerBoostTemp"))
+        ui->autoCoolerBoostTempSpinBox->setValue(s.getValue("Settings/autoCoolerBoostTemp").toInt());
 }
 
 MainWindow::~MainWindow() {
@@ -566,7 +578,8 @@ void MainWindow::setSuperBatteryMode() {
     updateUserMode();
 }
 
-void MainWindow::setCoolerBoostState(bool enabled) const {
+void MainWindow::setCoolerBoostState(bool enabled) {
+    coolerBoostAutoEnabled = false;
     operate.setCoolerBoostState(enabled);
     if (operate.updateEcData())
         updateCoolerBoostState();
@@ -667,6 +680,8 @@ void MainWindow::closeEvent(QCloseEvent *event) {
 }
 
 void MainWindow::quitApp() const {
+    if (coolerBoostAutoEnabled)
+        operate.setCoolerBoostState(false);
     operate.closeHelperApp();
     Settings::setValue("MainWindow/Width", MainWindow::width());
     Settings::setValue("MainWindow/Height", MainWindow::height());
@@ -684,6 +699,31 @@ void MainWindow::timerSleepTimeout() {
     if (msecsSinceTimeout > timerSleepWatcher.interval() + 5000) {
         // Went to sleep for at least 5 seconds
         operate.handleWakeEvent();
+    }
+}
+
+void MainWindow::autoCoolerBoostTimeout() {
+    if (!ui->autoCoolerBoostCheckBox->isChecked() || isUpdateDataError)
+        return;
+    // Without msi-ec, temperatures come from the cached EC dump, which nothing refreshes while the window is hidden
+    if (!realtimeUpdateTimer->isActive())
+        operate.updateEcDataAsync();
+
+    int maxTemp = operate.getCpuTemp();
+    if (maxTemp < 0)
+        return;
+    if (std::optional<int> gpuTemp = operate.getGpuTemp(); gpuTemp.has_value())
+        maxTemp = std::max(maxTemp, gpuTemp.value());
+
+    int threshold = ui->autoCoolerBoostTempSpinBox->value();
+    if (!operate.getCoolerBoostState()) {
+        coolerBoostAutoEnabled = false;
+        if (maxTemp > threshold) {
+            setCoolerBoostState(true);
+            coolerBoostAutoEnabled = true;
+        }
+    } else if (coolerBoostAutoEnabled && maxTemp <= threshold - autoCoolerBoostHysteresis) {
+        setCoolerBoostState(false);
     }
 }
 
@@ -807,9 +847,20 @@ void MainWindow::on_fnSuperSwapCheckBox_clicked(bool checked) const {
     operate.setFnSuperSwapState(checked);
 }
 
-void MainWindow::on_coolerBoostCheckBox_clicked(bool checked) const {
+void MainWindow::on_coolerBoostCheckBox_clicked(bool checked) {
     if (operate.getCoolerBoostState() != checked)
         setCoolerBoostState(checked);
+}
+
+void MainWindow::on_autoCoolerBoostCheckBox_toggled(bool checked) {
+    ui->autoCoolerBoostTempSpinBox->setEnabled(checked);
+    if (!checked && coolerBoostAutoEnabled)
+        setCoolerBoostState(false);
+    Settings::setValue("Settings/autoCoolerBoostState", checked);
+}
+
+void MainWindow::on_autoCoolerBoostTempSpinBox_valueChanged(int value) const {
+    Settings::setValue("Settings/autoCoolerBoostTemp", value);
 }
 
 void MainWindow::on_keyboardBrightnessSlider_valueChanged(int value) const {
