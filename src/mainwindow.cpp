@@ -581,7 +581,7 @@ void MainWindow::setSuperBatteryMode() {
 void MainWindow::setCoolerBoostState(bool enabled) {
     coolerBoostAutoEnabled = false;
     operate.setCoolerBoostState(enabled);
-    if (operate.updateEcData())
+    if (operate.updateEcData() || operate.isMsiEcLoaded())
         updateCoolerBoostState();
 }
 
