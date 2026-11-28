@@ -19,6 +19,7 @@ MControlCenter is a Free and Open Source GNU/Linux application that allows you t
  - Automatic mode switching (charger status/system power profile)
  - Change the maximum battery level limit
  - Advanced Fan Speed Control (Since version 0.4)
+ - Automatic Cooler Boost when the CPU or GPU temperature goes above an adjustable limit
  - Change other settings such as keyboard backlight mode, USB Power Share, etc.
 
 ## TODO
