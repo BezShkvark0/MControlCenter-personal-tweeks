@@ -679,12 +679,14 @@ void MainWindow::closeEvent(QCloseEvent *event) {
     quitApp();
 }
 
-void MainWindow::quitApp() const {
+void MainWindow::quitApp() {
     if (coolerBoostAutoEnabled)
         operate.setCoolerBoostState(false);
     operate.closeHelperApp();
     Settings::setValue("MainWindow/Width", MainWindow::width());
     Settings::setValue("MainWindow/Height", MainWindow::height());
+    // Since Qt 6.5 quit() first closes visible windows, and closeEvent() would hide to the tray and cancel it
+    MainWindow::hide();
     (void) QCoreApplication::quit();
 }
 

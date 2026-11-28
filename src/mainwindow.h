@@ -89,7 +89,7 @@ private:
 
     void showEvent(QShowEvent *event);
     void closeEvent(QCloseEvent *event);
-    void quitApp() const;
+    void quitApp();
 
     QTimer timerSleepWatcher;
     qint64 timeLastWatcherInterval = 0;
