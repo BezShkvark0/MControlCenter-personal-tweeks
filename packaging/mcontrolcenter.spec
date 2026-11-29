@@ -65,6 +65,7 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/mcontrolcenter
 %changelog
 * Sat Nov 28 2026 Cursor Agent <cursoragent@cursor.com> - 1:0.5.2-1
 - Turn Cooler Boost on automatically when the CPU or GPU gets too hot
+- Ignore EC data that was read before a later write
 - Fix the build of the translations
 - Show Cooler Boost changes when only msi-ec is loaded
 - Make Quit work while the window is open with Qt 6.5+

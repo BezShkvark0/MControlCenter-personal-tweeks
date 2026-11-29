@@ -63,7 +63,8 @@ bool Helper::updateData() {
 
 void Helper::updateDataAsync() {
     QDBusPendingCall async = iface->asyncCall("getData");
-    QDBusPendingCallWatcher const *watcher = new QDBusPendingCallWatcher(async, this);
+    QDBusPendingCallWatcher *watcher = new QDBusPendingCallWatcher(async, this);
+    watcher->setProperty("writeCount", writeCount);
 
     QObject::connect(watcher, SIGNAL(finished(QDBusPendingCallWatcher*)),this, SLOT(callFinishedSlot(QDBusPendingCallWatcher*)));
 }
@@ -74,7 +75,9 @@ void Helper::callFinishedSlot(QDBusPendingCallWatcher *call) {
         printError(reply.error());
         MainWindow::setUpdateDataError(true);
     } else {
-        ecData = reply.value();
+        // Data read before a later write would hide that write until the next update
+        if (call->property("writeCount").toULongLong() == writeCount)
+            ecData = reply.value();
         MainWindow::setUpdateDataError(false);
     }
     call->deleteLater();
@@ -97,6 +100,7 @@ QByteArray Helper::getValues(int startAddress, int size) const {
 void Helper::putValue(int address, int value) {
     if (getValue(address) == value)
         return;
+    ++writeCount;
     iface->call("putValue", address, value);
     printError(iface->lastError());
 }
