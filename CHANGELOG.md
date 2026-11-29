@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## [0.5.2] 2026-11-28
 - Added Auto Cooler Boost, which turns Cooler Boost on by itself when the laptop gets hot
   - It turns on when the CPU or GPU temperature goes above a threshold: 90 °C by default, adjustable from 50 to 99 °C
   - It turns off again once both temperatures are 10 °C below the threshold, but only if the app turned it on
