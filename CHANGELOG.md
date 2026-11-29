@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 
 ## Unreleased
+- Added Auto Cooler Boost, which turns Cooler Boost on by itself when the laptop gets hot
+  - It turns on when the CPU or GPU temperature goes above a threshold: 90 °C by default, adjustable from 50 to 99 °C
+  - It turns off again once both temperatures are 10 °C below the threshold, but only if the app turned it on
+  - It works while the app is running, including when it's minimized to the tray (the app checks every 2 seconds). Add MControlCenter to autostart to keep it working
+  - The option is on the Fan control tab ("Auto Cooler Boost above"). It's on by default, and both settings are saved
+  - Unchecking the option, or quitting the app, also turns off a Cooler Boost that the app turned on
+  - If you turn Cooler Boost off by hand while it's still hot, the app turns it back on at the next check. Uncheck the option to keep it off
+  - The option's text isn't translated yet
+- Added an RPM package for Fedora and Nobara: `packaging/mcontrolcenter.spec`, built with `scripts/build_rpm.sh` (see "RPM package (Fedora, Nobara)" in the README)
+  - It installs over the generic installer's files and over the official package from the teackot/msi COPR, with no need to uninstall first
+  - Updates from the COPR don't replace it (the package has epoch 1)
+- Fixed building from source, which stopped with `No rule to make target 'src/i18n/MControlCenter_zh_CN.qm'` after the build cleanups (https://github.com/MControlSuite/MControlCenter/pull/331)
+- Fixed the Finnish, Portuguese (Brazilian and European) and Chinese translations not loading
+- Fixed "Quit" in the tray menu only hiding the window while it's open, with Qt 6.5 and newer
+- Fixed the Cooler Boost checkbox on the Overview tab and the "Cooler Boost" item in the tray menu getting out of sync when only the msi-ec driver is available (for example with Secure Boot on)
+- Fixed a background read of the embedded controller (through `ec_sys` or `acpi_ec`) bringing back the old value of a setting that was changed while the read was running. During testing, this made Auto Cooler Boost leave Cooler Boost on after a short temperature spike
 
 ## [0.4.1] 2023-08-09
 - Fixed UI lags when resizing the window (issue https://github.com/dmitry-s93/MControlCenter/issues/97)
