@@ -34,4 +34,5 @@
 *.user
 /build/
 /scripts/*.tar.gz
+/scripts/*.rpm
 /scripts/MControlCenter-*-bin/

@@ -41,6 +41,7 @@ public:
     QDBusInterface *iface;
 private:
     void printError(QDBusError const & error) const;
+    quint64 writeCount = 0;
 private slots:
     void callFinishedSlot(QDBusPendingCallWatcher *call);
 };

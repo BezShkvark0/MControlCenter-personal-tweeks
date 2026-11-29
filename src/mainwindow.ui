@@ -909,11 +909,63 @@
            </property>
            <layout class="QGridLayout" name="gridLayout_7">
             <item row="0" column="0">
-             <widget class="QCheckBox" name="advancedFanControlCheckBox">
-              <property name="text">
-               <string>Enable advanced fan control</string>
-              </property>
-             </widget>
+             <layout class="QHBoxLayout" name="fanControlTopLayout">
+              <item>
+               <widget class="QCheckBox" name="advancedFanControlCheckBox">
+                <property name="text">
+                 <string>Enable advanced fan control</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <spacer name="fanControlTopSpacer">
+                <property name="orientation">
+                 <enum>Qt::Orientation::Horizontal</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>40</width>
+                  <height>20</height>
+                 </size>
+                </property>
+               </spacer>
+              </item>
+              <item>
+               <widget class="QCheckBox" name="autoCoolerBoostCheckBox">
+                <property name="toolTip">
+                 <string>Turn on Cooler Boost when the CPU or GPU temperature goes above this value. It is turned off again once both are 10 °C lower, unless you turned it on yourself.</string>
+                </property>
+                <property name="text">
+                 <string>Auto Cooler Boost above</string>
+                </property>
+                <property name="checked">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QSpinBox" name="autoCoolerBoostTempSpinBox">
+                <property name="maximumSize">
+                 <size>
+                  <width>62</width>
+                  <height>16777215</height>
+                 </size>
+                </property>
+                <property name="suffix">
+                 <string notr="true"> °C</string>
+                </property>
+                <property name="minimum">
+                 <number>50</number>
+                </property>
+                <property name="maximum">
+                 <number>99</number>
+                </property>
+                <property name="value">
+                 <number>90</number>
+                </property>
+               </widget>
+              </item>
+             </layout>
             </item>
             <item row="1" column="0">
              <widget class="QTabWidget" name="fanControlTabWidget">

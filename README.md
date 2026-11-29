@@ -19,6 +19,7 @@ MControlCenter is a Free and Open Source GNU/Linux application that allows you t
  - Automatic mode switching (charger status/system power profile)
  - Change the maximum battery level limit
  - Advanced Fan Speed Control (Since version 0.4)
+ - Automatic Cooler Boost when the CPU or GPU temperature goes above an adjustable limit
  - Change other settings such as keyboard backlight mode, USB Power Share, etc.
 
 ## TODO
@@ -170,6 +171,17 @@ If things went well, you should see a compressed file,
 8. Check your apps, McontrolCenter should be there.
 
 If the installation was successful but the app fails to run, open a terminal and type `mcontrolcenter`, copy the output and open an issue (**IF** there isn't one already).
+
+### RPM package (Fedora, Nobara)
+
+Open a terminal in the repository folder, then run:
+
+1. `sudo dnf install rpm-build dnf5-plugins`
+2. `sudo dnf builddep packaging/mcontrolcenter.spec`
+3. `scripts/build_rpm.sh`
+4. `sudo dnf install ./scripts/mcontrolcenter-*.x86_64.rpm`
+
+The package is built from the last commit, and installs over the generic installer's files. To remove it: `sudo dnf remove mcontrolcenter`
 
 ## Launch MControlCenter on session startup
 
