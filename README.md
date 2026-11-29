@@ -172,6 +172,17 @@ If things went well, you should see a compressed file,
 
 If the installation was successful but the app fails to run, open a terminal and type `mcontrolcenter`, copy the output and open an issue (**IF** there isn't one already).
 
+### RPM package (Fedora, Nobara)
+
+Open a terminal in the repository folder, then run:
+
+1. `sudo dnf install rpm-build dnf5-plugins`
+2. `sudo dnf builddep packaging/mcontrolcenter.spec`
+3. `scripts/build_rpm.sh`
+4. `sudo dnf install ./scripts/mcontrolcenter-*.x86_64.rpm`
+
+The package is built from the last commit, and installs over the generic installer's files. To remove it: `sudo dnf remove mcontrolcenter`
+
 ## Launch MControlCenter on session startup
 
 To restore settings after a reboot, add MControlCenter to startup, in many desktop environements, this is available in the settings under an "Autostart" page.
