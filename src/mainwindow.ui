@@ -969,7 +969,7 @@
             </item>
             <item row="1" column="0">
              <layout class="QGridLayout" name="autoCoolerBoostConditionsLayout">
-              <item row="0" column="0">
+              <item row="0" column="0" rowspan="3">
                <spacer name="autoCoolerBoostConditionsSpacer">
                 <property name="orientation">
                  <enum>Qt::Orientation::Horizontal</enum>
@@ -1008,6 +1008,116 @@
                 </property>
                 <property name="maximum">
                  <number>300</number>
+                </property>
+                <property name="singleStep">
+                 <number>5</number>
+                </property>
+                <property name="value">
+                 <number>30</number>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="1">
+               <widget class="QCheckBox" name="autoCoolerBoostCpuCheckBox">
+                <property name="toolTip">
+                 <string>&lt;qt&gt;Only turn on Cooler Boost if the CPU usage (all cores together) has also been at or above this value for this long. Cooler Boost then stays on until the usage has been below this value for the same time and the temperatures are 10 °C under the threshold.&lt;/qt&gt;</string>
+                </property>
+                <property name="text">
+                 <string>and CPU usage at least</string>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="2">
+               <widget class="QSpinBox" name="autoCoolerBoostCpuUsageSpinBox">
+                <property name="suffix">
+                 <string notr="true">%</string>
+                </property>
+                <property name="minimum">
+                 <number>10</number>
+                </property>
+                <property name="maximum">
+                 <number>100</number>
+                </property>
+                <property name="singleStep">
+                 <number>5</number>
+                </property>
+                <property name="value">
+                 <number>80</number>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="3">
+               <widget class="QLabel" name="autoCoolerBoostCpuTimeLabel">
+                <property name="text">
+                 <string>for</string>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="4">
+               <widget class="QSpinBox" name="autoCoolerBoostCpuTimeSpinBox">
+                <property name="suffix">
+                 <string> s</string>
+                </property>
+                <property name="minimum">
+                 <number>5</number>
+                </property>
+                <property name="maximum">
+                 <number>600</number>
+                </property>
+                <property name="singleStep">
+                 <number>5</number>
+                </property>
+                <property name="value">
+                 <number>30</number>
+                </property>
+               </widget>
+              </item>
+              <item row="2" column="1">
+               <widget class="QCheckBox" name="autoCoolerBoostGpuCheckBox">
+                <property name="toolTip">
+                 <string>&lt;qt&gt;Only turn on Cooler Boost if the usage of an NVIDIA or AMD graphics card has also been at or above this value for this long. Cooler Boost then stays on until the usage has been below this value for the same time and the temperatures are 10 °C under the threshold. With both usage options checked, either one is enough. A sleeping graphics card counts as idle and isn't woken up to check it.&lt;/qt&gt;</string>
+                </property>
+                <property name="text">
+                 <string>and GPU usage at least</string>
+                </property>
+               </widget>
+              </item>
+              <item row="2" column="2">
+               <widget class="QSpinBox" name="autoCoolerBoostGpuUsageSpinBox">
+                <property name="suffix">
+                 <string notr="true">%</string>
+                </property>
+                <property name="minimum">
+                 <number>10</number>
+                </property>
+                <property name="maximum">
+                 <number>100</number>
+                </property>
+                <property name="singleStep">
+                 <number>5</number>
+                </property>
+                <property name="value">
+                 <number>80</number>
+                </property>
+               </widget>
+              </item>
+              <item row="2" column="3">
+               <widget class="QLabel" name="autoCoolerBoostGpuTimeLabel">
+                <property name="text">
+                 <string>for</string>
+                </property>
+               </widget>
+              </item>
+              <item row="2" column="4">
+               <widget class="QSpinBox" name="autoCoolerBoostGpuTimeSpinBox">
+                <property name="suffix">
+                 <string> s</string>
+                </property>
+                <property name="minimum">
+                 <number>5</number>
+                </property>
+                <property name="maximum">
+                 <number>600</number>
                 </property>
                 <property name="singleStep">
                  <number>5</number>

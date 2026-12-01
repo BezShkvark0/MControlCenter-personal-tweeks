@@ -21,6 +21,7 @@
 
 #include "powermonitor.h"
 #include "temperaturemonitor.h"
+#include "usagemonitor.h"
 #include <QMainWindow>
 #include <QCloseEvent>
 #include <QSystemTrayIcon>
@@ -102,6 +103,9 @@ private:
     CoreTemperature coreTemperature;
     TemperatureAverage cpuTempAverage;
     TemperatureAverage gpuTempAverage;
+    CpuUsage cpuUsage;
+    GpuUsage gpuUsage;
+    bool isGpuUsageShownAvailable = true;
     void autoCoolerBoostTimeout();
     void clearAutoCoolerBoostReadings();
     void updateAutoCoolerBoostControls();
@@ -155,6 +159,12 @@ private slots:
     void on_autoCoolerBoostCheckBox_toggled(bool checked);
     void on_autoCoolerBoostTempSpinBox_valueChanged(int value) const;
     void on_autoCoolerBoostAverageSpinBox_valueChanged(int value) const;
+    void on_autoCoolerBoostCpuCheckBox_toggled(bool checked);
+    void on_autoCoolerBoostCpuUsageSpinBox_valueChanged(int value) const;
+    void on_autoCoolerBoostCpuTimeSpinBox_valueChanged(int value) const;
+    void on_autoCoolerBoostGpuCheckBox_toggled(bool checked);
+    void on_autoCoolerBoostGpuUsageSpinBox_valueChanged(int value) const;
+    void on_autoCoolerBoostGpuTimeSpinBox_valueChanged(int value) const;
 
     void on_keyboardBrightnessSlider_valueChanged(int value) const;
 

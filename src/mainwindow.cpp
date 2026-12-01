@@ -196,6 +196,16 @@ MainWindow::MainWindow(QWidget *parent)
         ui->autoCoolerBoostTempSpinBox->setValue(s.getValue("Settings/autoCoolerBoostTemp").toInt());
     if (s.isValueExist("Settings/autoCoolerBoostAverageTime"))
         ui->autoCoolerBoostAverageSpinBox->setValue(s.getValue("Settings/autoCoolerBoostAverageTime").toInt());
+    ui->autoCoolerBoostCpuCheckBox->setChecked(s.getValue("Settings/autoCoolerBoostCpuState").toBool());
+    if (s.isValueExist("Settings/autoCoolerBoostCpuUsage"))
+        ui->autoCoolerBoostCpuUsageSpinBox->setValue(s.getValue("Settings/autoCoolerBoostCpuUsage").toInt());
+    if (s.isValueExist("Settings/autoCoolerBoostCpuTime"))
+        ui->autoCoolerBoostCpuTimeSpinBox->setValue(s.getValue("Settings/autoCoolerBoostCpuTime").toInt());
+    ui->autoCoolerBoostGpuCheckBox->setChecked(s.getValue("Settings/autoCoolerBoostGpuState").toBool());
+    if (s.isValueExist("Settings/autoCoolerBoostGpuUsage"))
+        ui->autoCoolerBoostGpuUsageSpinBox->setValue(s.getValue("Settings/autoCoolerBoostGpuUsage").toInt());
+    if (s.isValueExist("Settings/autoCoolerBoostGpuTime"))
+        ui->autoCoolerBoostGpuTimeSpinBox->setValue(s.getValue("Settings/autoCoolerBoostGpuTime").toInt());
     updateAutoCoolerBoostControls();
 }
 
@@ -738,20 +748,43 @@ void MainWindow::autoCoolerBoostTimeout() {
         maxTemp = std::max(maxTemp, gpuTemp.value());
 
     int threshold = ui->autoCoolerBoostTempSpinBox->value();
-    if (!operate.getCoolerBoostState()) {
+    bool isCoolerBoostOn = operate.getCoolerBoostState();
+    bool checksCpu = ui->autoCoolerBoostCpuCheckBox->isChecked();
+    bool checksGpu = ui->autoCoolerBoostGpuCheckBox->isChecked() && gpuUsage.isAvailable();
+    if (checksCpu)
+        cpuUsage.update(now);
+    // Frequent reads keep the graphics card awake, so they are only done while they can make a difference
+    if (checksGpu)
+        gpuUsage.update(now, coolerBoostAutoEnabled || (!isCoolerBoostOn && maxTemp > threshold));
+    if (gpuUsage.isAvailable() != isGpuUsageShownAvailable)
+        updateAutoCoolerBoostControls();
+
+    int cpuPercent = ui->autoCoolerBoostCpuUsageSpinBox->value();
+    int cpuSeconds = ui->autoCoolerBoostCpuTimeSpinBox->value();
+    int gpuPercent = ui->autoCoolerBoostGpuUsageSpinBox->value();
+    int gpuSeconds = ui->autoCoolerBoostGpuTimeSpinBox->value();
+    if (!isCoolerBoostOn) {
         coolerBoostAutoEnabled = false;
-        if (maxTemp > threshold) {
+        bool isBusy = (!checksCpu && !checksGpu)
+                      || (checksCpu && cpuUsage.isBusy(cpuPercent, cpuSeconds))
+                      || (checksGpu && gpuUsage.isBusy(gpuPercent, gpuSeconds));
+        if (maxTemp > threshold && isBusy) {
             setCoolerBoostState(true);
             coolerBoostAutoEnabled = true;
         }
     } else if (coolerBoostAutoEnabled && maxTemp <= threshold - autoCoolerBoostHysteresis) {
-        setCoolerBoostState(false);
+        bool isIdle = (!checksCpu || cpuUsage.isIdle(cpuPercent, cpuSeconds))
+                      && (!checksGpu || gpuUsage.isIdle(gpuPercent, gpuSeconds));
+        if (isIdle)
+            setCoolerBoostState(false);
     }
 }
 
 void MainWindow::clearAutoCoolerBoostReadings() {
     cpuTempAverage.clear();
     gpuTempAverage.clear();
+    cpuUsage.clear();
+    gpuUsage.clear();
 }
 
 void MainWindow::updateAutoCoolerBoostControls() {
@@ -759,6 +792,24 @@ void MainWindow::updateAutoCoolerBoostControls() {
     ui->autoCoolerBoostTempSpinBox->setEnabled(isAuto);
     ui->autoCoolerBoostAverageLabel->setEnabled(isAuto);
     ui->autoCoolerBoostAverageSpinBox->setEnabled(isAuto);
+
+    bool checksCpu = isAuto && ui->autoCoolerBoostCpuCheckBox->isChecked();
+    ui->autoCoolerBoostCpuCheckBox->setEnabled(isAuto);
+    ui->autoCoolerBoostCpuUsageSpinBox->setEnabled(checksCpu);
+    ui->autoCoolerBoostCpuTimeLabel->setEnabled(checksCpu);
+    ui->autoCoolerBoostCpuTimeSpinBox->setEnabled(checksCpu);
+
+    isGpuUsageShownAvailable = gpuUsage.isAvailable();
+    bool checksGpu = isAuto && isGpuUsageShownAvailable && ui->autoCoolerBoostGpuCheckBox->isChecked();
+    ui->autoCoolerBoostGpuCheckBox->setEnabled(isAuto && isGpuUsageShownAvailable);
+    ui->autoCoolerBoostGpuUsageSpinBox->setEnabled(checksGpu);
+    ui->autoCoolerBoostGpuTimeLabel->setEnabled(checksGpu);
+    ui->autoCoolerBoostGpuTimeSpinBox->setEnabled(checksGpu);
+    // With both checked, either usage is enough
+    ui->autoCoolerBoostGpuCheckBox->setText(ui->autoCoolerBoostCpuCheckBox->isChecked()
+                                            ? tr("or GPU usage at least") : tr("and GPU usage at least"));
+    if (!isGpuUsageShownAvailable)
+        ui->autoCoolerBoostGpuCheckBox->setToolTip(tr("<qt>GPU usage can't be read here. It can be read from AMD graphics cards, and from NVIDIA cards if the NVIDIA driver's NVML library (libnvidia-ml.so.1) is installed.</qt>"));
 }
 
 void MainWindow::setModeFromSelection(PowerProfile profile) {
@@ -900,6 +951,34 @@ void MainWindow::on_autoCoolerBoostTempSpinBox_valueChanged(int value) const {
 
 void MainWindow::on_autoCoolerBoostAverageSpinBox_valueChanged(int value) const {
     Settings::setValue("Settings/autoCoolerBoostAverageTime", value);
+}
+
+void MainWindow::on_autoCoolerBoostCpuCheckBox_toggled(bool checked) {
+    updateAutoCoolerBoostControls();
+    cpuUsage.clear();
+    Settings::setValue("Settings/autoCoolerBoostCpuState", checked);
+}
+
+void MainWindow::on_autoCoolerBoostCpuUsageSpinBox_valueChanged(int value) const {
+    Settings::setValue("Settings/autoCoolerBoostCpuUsage", value);
+}
+
+void MainWindow::on_autoCoolerBoostCpuTimeSpinBox_valueChanged(int value) const {
+    Settings::setValue("Settings/autoCoolerBoostCpuTime", value);
+}
+
+void MainWindow::on_autoCoolerBoostGpuCheckBox_toggled(bool checked) {
+    updateAutoCoolerBoostControls();
+    gpuUsage.clear();
+    Settings::setValue("Settings/autoCoolerBoostGpuState", checked);
+}
+
+void MainWindow::on_autoCoolerBoostGpuUsageSpinBox_valueChanged(int value) const {
+    Settings::setValue("Settings/autoCoolerBoostGpuUsage", value);
+}
+
+void MainWindow::on_autoCoolerBoostGpuTimeSpinBox_valueChanged(int value) const {
+    Settings::setValue("Settings/autoCoolerBoostGpuTime", value);
 }
 
 void MainWindow::on_keyboardBrightnessSlider_valueChanged(int value) const {

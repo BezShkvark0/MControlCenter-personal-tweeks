@@ -29,6 +29,7 @@ set(PROJECT_SOURCES
     src/msi-ec_helper.cpp src/msi-ec_helper.h
     src/settings.cpp src/settings.h
     src/temperaturemonitor.cpp src/temperaturemonitor.h
+    src/usagemonitor.cpp src/usagemonitor.h
     src/resources.qrc
 )
 

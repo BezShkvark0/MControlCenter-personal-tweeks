@@ -346,5 +346,33 @@ Check the &lt;About&gt; page for more info.</source>
         <source> s</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>&lt;qt&gt;Only turn on Cooler Boost if the CPU usage (all cores together) has also been at or above this value for this long. Cooler Boost then stays on until the usage has been below this value for the same time and the temperatures are 10 °C under the threshold.&lt;/qt&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>and CPU usage at least</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>for</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;qt&gt;Only turn on Cooler Boost if the usage of an NVIDIA or AMD graphics card has also been at or above this value for this long. Cooler Boost then stays on until the usage has been below this value for the same time and the temperatures are 10 °C under the threshold. With both usage options checked, either one is enough. A sleeping graphics card counts as idle and isn&apos;t woken up to check it.&lt;/qt&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>and GPU usage at least</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>or GPU usage at least</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;qt&gt;GPU usage can&apos;t be read here. It can be read from AMD graphics cards, and from NVIDIA cards if the NVIDIA driver&apos;s NVML library (libnvidia-ml.so.1) is installed.&lt;/qt&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 </TS>
