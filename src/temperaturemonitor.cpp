@@ -74,6 +74,8 @@ void TemperatureAverage::clear() {
 }
 
 std::optional<double> TemperatureAverage::average(qint64 nowMs, int seconds) const {
+    if (readings.empty() || nowMs - readings.front().first < seconds * 1000)
+        return std::nullopt;
     double sum = 0;
     int count = 0;
     for (auto reading = readings.rbegin(); reading != readings.rend() && reading->first > nowMs - seconds * 1000; ++reading) {

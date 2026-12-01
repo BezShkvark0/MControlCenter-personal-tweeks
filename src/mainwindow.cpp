@@ -743,11 +743,12 @@ void MainWindow::autoCoolerBoostTimeout() {
         gpuTempAverage.add(now, gpuTemp.value());
 
     int averageSeconds = ui->autoCoolerBoostAverageSpinBox->value();
-    double maxTemp = cpuTempAverage.average(now, averageSeconds).value();
-    if (std::optional<double> gpuTemp = gpuTempAverage.average(now, averageSeconds); gpuTemp.has_value())
-        maxTemp = std::max(maxTemp, gpuTemp.value());
+    std::optional<double> maxTemp = cpuTempAverage.average(now, averageSeconds);
+    if (std::optional<double> gpuTemp = gpuTempAverage.average(now, averageSeconds); maxTemp.has_value() && gpuTemp.has_value())
+        maxTemp = std::max(maxTemp.value(), gpuTemp.value());
 
     int threshold = ui->autoCoolerBoostTempSpinBox->value();
+    bool isHot = maxTemp.has_value() && maxTemp.value() > threshold;
     bool isCoolerBoostOn = operate.getCoolerBoostState();
     bool checksCpu = ui->autoCoolerBoostCpuCheckBox->isChecked();
     bool checksGpu = ui->autoCoolerBoostGpuCheckBox->isChecked() && gpuUsage.isAvailable();
@@ -755,9 +756,12 @@ void MainWindow::autoCoolerBoostTimeout() {
         cpuUsage.update(now);
     // Frequent reads keep the graphics card awake, so they are only done while they can make a difference
     if (checksGpu)
-        gpuUsage.update(now, coolerBoostAutoEnabled || (!isCoolerBoostOn && maxTemp > threshold));
+        gpuUsage.update(now, coolerBoostAutoEnabled || (!isCoolerBoostOn && isHot));
     if (gpuUsage.isAvailable() != isGpuUsageShownAvailable)
         updateAutoCoolerBoostControls();
+    // Right after a start or a pause, the few readings would let a single spike decide
+    if (!maxTemp.has_value())
+        return;
 
     int cpuPercent = ui->autoCoolerBoostCpuUsageSpinBox->value();
     int cpuSeconds = ui->autoCoolerBoostCpuTimeSpinBox->value();
@@ -768,11 +772,11 @@ void MainWindow::autoCoolerBoostTimeout() {
         bool isBusy = (!checksCpu && !checksGpu)
                       || (checksCpu && cpuUsage.isBusy(cpuPercent, cpuSeconds))
                       || (checksGpu && gpuUsage.isBusy(gpuPercent, gpuSeconds));
-        if (maxTemp > threshold && isBusy) {
+        if (isHot && isBusy) {
             setCoolerBoostState(true);
             coolerBoostAutoEnabled = true;
         }
-    } else if (coolerBoostAutoEnabled && maxTemp <= threshold - autoCoolerBoostHysteresis) {
+    } else if (coolerBoostAutoEnabled && maxTemp.value() <= threshold - autoCoolerBoostHysteresis) {
         bool isIdle = (!checksCpu || cpuUsage.isIdle(cpuPercent, cpuSeconds))
                       && (!checksGpu || gpuUsage.isIdle(gpuPercent, gpuSeconds));
         if (isIdle)

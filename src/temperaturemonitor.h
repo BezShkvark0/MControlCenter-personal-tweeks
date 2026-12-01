@@ -37,7 +37,7 @@ class TemperatureAverage {
 public:
     void add(qint64 timeMs, int temp);
     void clear();
-    // Average of the readings from the last seconds, if there are any
+    // Average of the readings from the last seconds, once the readings go back that far
     [[nodiscard]] std::optional<double> average(qint64 nowMs, int seconds) const;
 
 private:

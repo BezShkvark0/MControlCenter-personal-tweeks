@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## Unreleased
 - Changed Auto Cooler Boost to go by average temperatures instead of momentary peaks, so short spikes no longer turn it on
   - The CPU and GPU temperatures are averaged over an adjustable time ("on average over"): 30 seconds by default, from 5 seconds to 5 minutes
+  - After the app starts or the laptop wakes up, nothing is decided until there are readings for that whole time, so a single hot reading can't turn Cooler Boost on
   - With Intel CPUs, the CPU temperature is now the average of all cores (from the `coretemp` driver) instead of the hottest spot. With other CPUs, it's still the temperature that msi-ec or the embedded controller reports
 - Added optional CPU and GPU usage conditions to Auto Cooler Boost, in new rows under its option on the Fan control tab
   - "and CPU usage at least": Cooler Boost only turns on if the CPU usage (all cores together) has also been at or above a percentage for a set time. Off by default; 80% for 30 seconds when checked
