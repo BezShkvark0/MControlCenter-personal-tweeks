@@ -933,7 +933,7 @@
               <item>
                <widget class="QCheckBox" name="autoCoolerBoostCheckBox">
                 <property name="toolTip">
-                 <string>Turn on Cooler Boost when the CPU or GPU temperature goes above this value. It is turned off again once both are 10 °C lower, unless you turned it on yourself.</string>
+                 <string>&lt;qt&gt;Turn on Cooler Boost when the CPU or GPU temperature, averaged over the time below, goes above this value. For Intel CPUs, the CPU temperature is the average of all cores. Cooler Boost is turned off again once both averages are 10 °C lower, unless you turned it on yourself.&lt;/qt&gt;</string>
                 </property>
                 <property name="text">
                  <string>Auto Cooler Boost above</string>
@@ -968,6 +968,58 @@
              </layout>
             </item>
             <item row="1" column="0">
+             <layout class="QGridLayout" name="autoCoolerBoostConditionsLayout">
+              <item row="0" column="0">
+               <spacer name="autoCoolerBoostConditionsSpacer">
+                <property name="orientation">
+                 <enum>Qt::Orientation::Horizontal</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>40</width>
+                  <height>20</height>
+                 </size>
+                </property>
+               </spacer>
+              </item>
+              <item row="0" column="1" colspan="3">
+               <widget class="QLabel" name="autoCoolerBoostAverageLabel">
+                <property name="toolTip">
+                 <string>&lt;qt&gt;Average the temperatures over this time, so that short spikes don't turn on Cooler Boost.&lt;/qt&gt;</string>
+                </property>
+                <property name="text">
+                 <string>on average over</string>
+                </property>
+                <property name="alignment">
+                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="4">
+               <widget class="QSpinBox" name="autoCoolerBoostAverageSpinBox">
+                <property name="toolTip">
+                 <string>&lt;qt&gt;Average the temperatures over this time, so that short spikes don't turn on Cooler Boost.&lt;/qt&gt;</string>
+                </property>
+                <property name="suffix">
+                 <string> s</string>
+                </property>
+                <property name="minimum">
+                 <number>5</number>
+                </property>
+                <property name="maximum">
+                 <number>300</number>
+                </property>
+                <property name="singleStep">
+                 <number>5</number>
+                </property>
+                <property name="value">
+                 <number>30</number>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </item>
+            <item row="2" column="0">
              <widget class="QTabWidget" name="fanControlTabWidget">
               <property name="enabled">
                <bool>false</bool>
@@ -1750,7 +1802,7 @@
               </widget>
              </widget>
             </item>
-            <item row="2" column="0">
+            <item row="3" column="0">
              <layout class="QHBoxLayout" name="horizontalLayout">
               <item>
                <widget class="QPushButton" name="fanSpeedResetButton">

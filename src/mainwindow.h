@@ -20,6 +20,7 @@
 #define MAINWINDOW_H
 
 #include "powermonitor.h"
+#include "temperaturemonitor.h"
 #include <QMainWindow>
 #include <QCloseEvent>
 #include <QSystemTrayIcon>
@@ -97,7 +98,13 @@ private:
 
     QTimer autoCoolerBoostTimer;
     bool coolerBoostAutoEnabled = false;
+    qint64 lastAutoCoolerBoostMs = 0;
+    CoreTemperature coreTemperature;
+    TemperatureAverage cpuTempAverage;
+    TemperatureAverage gpuTempAverage;
     void autoCoolerBoostTimeout();
+    void clearAutoCoolerBoostReadings();
+    void updateAutoCoolerBoostControls();
 
     void createTrayIcon();
     void createActions();
@@ -147,6 +154,7 @@ private slots:
     void on_coolerBoostCheckBox_clicked(bool checked);
     void on_autoCoolerBoostCheckBox_toggled(bool checked);
     void on_autoCoolerBoostTempSpinBox_valueChanged(int value) const;
+    void on_autoCoolerBoostAverageSpinBox_valueChanged(int value) const;
 
     void on_keyboardBrightnessSlider_valueChanged(int value) const;
 

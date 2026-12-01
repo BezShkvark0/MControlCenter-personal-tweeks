@@ -33,6 +33,7 @@ bool isUpdateDataError = false;
 QTimer *realtimeUpdateTimer = new QTimer;
 
 const int autoCoolerBoostHysteresis = 10;
+const qint64 autoCoolerBoostMaxPauseMs = 10 * 1000;
 
 MainWindow::MainWindow(QWidget *parent)
         : QMainWindow(parent), ui(new Ui::MainWindow) {
@@ -193,6 +194,9 @@ MainWindow::MainWindow(QWidget *parent)
         ui->autoCoolerBoostCheckBox->setChecked(s.getValue("Settings/autoCoolerBoostState").toBool());
     if (s.isValueExist("Settings/autoCoolerBoostTemp"))
         ui->autoCoolerBoostTempSpinBox->setValue(s.getValue("Settings/autoCoolerBoostTemp").toInt());
+    if (s.isValueExist("Settings/autoCoolerBoostAverageTime"))
+        ui->autoCoolerBoostAverageSpinBox->setValue(s.getValue("Settings/autoCoolerBoostAverageTime").toInt());
+    updateAutoCoolerBoostControls();
 }
 
 MainWindow::~MainWindow() {
@@ -705,16 +709,32 @@ void MainWindow::timerSleepTimeout() {
 }
 
 void MainWindow::autoCoolerBoostTimeout() {
-    if (!ui->autoCoolerBoostCheckBox->isChecked() || isUpdateDataError)
+    if (!ui->autoCoolerBoostCheckBox->isChecked())
         return;
+    if (isUpdateDataError) {
+        clearAutoCoolerBoostReadings();
+        return;
+    }
     // Without msi-ec, temperatures come from the cached EC dump, which nothing refreshes while the window is hidden
     if (!realtimeUpdateTimer->isActive())
         operate.updateEcDataAsync();
 
-    int maxTemp = operate.getCpuTemp();
-    if (maxTemp < 0)
+    // Readings from before a pause, like sleep, are out of date
+    qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (now < lastAutoCoolerBoostMs || now - lastAutoCoolerBoostMs > autoCoolerBoostMaxPauseMs)
+        clearAutoCoolerBoostReadings();
+    lastAutoCoolerBoostMs = now;
+
+    int cpuTemp = operate.getCpuTemp();
+    if (cpuTemp < 0)
         return;
+    cpuTempAverage.add(now, coreTemperature.average().value_or(cpuTemp));
     if (std::optional<int> gpuTemp = operate.getGpuTemp(); gpuTemp.has_value())
+        gpuTempAverage.add(now, gpuTemp.value());
+
+    int averageSeconds = ui->autoCoolerBoostAverageSpinBox->value();
+    double maxTemp = cpuTempAverage.average(now, averageSeconds).value();
+    if (std::optional<double> gpuTemp = gpuTempAverage.average(now, averageSeconds); gpuTemp.has_value())
         maxTemp = std::max(maxTemp, gpuTemp.value());
 
     int threshold = ui->autoCoolerBoostTempSpinBox->value();
@@ -727,6 +747,18 @@ void MainWindow::autoCoolerBoostTimeout() {
     } else if (coolerBoostAutoEnabled && maxTemp <= threshold - autoCoolerBoostHysteresis) {
         setCoolerBoostState(false);
     }
+}
+
+void MainWindow::clearAutoCoolerBoostReadings() {
+    cpuTempAverage.clear();
+    gpuTempAverage.clear();
+}
+
+void MainWindow::updateAutoCoolerBoostControls() {
+    bool isAuto = ui->autoCoolerBoostCheckBox->isChecked();
+    ui->autoCoolerBoostTempSpinBox->setEnabled(isAuto);
+    ui->autoCoolerBoostAverageLabel->setEnabled(isAuto);
+    ui->autoCoolerBoostAverageSpinBox->setEnabled(isAuto);
 }
 
 void MainWindow::setModeFromSelection(PowerProfile profile) {
@@ -855,7 +887,8 @@ void MainWindow::on_coolerBoostCheckBox_clicked(bool checked) {
 }
 
 void MainWindow::on_autoCoolerBoostCheckBox_toggled(bool checked) {
-    ui->autoCoolerBoostTempSpinBox->setEnabled(checked);
+    updateAutoCoolerBoostControls();
+    clearAutoCoolerBoostReadings();
     if (!checked && coolerBoostAutoEnabled)
         setCoolerBoostState(false);
     Settings::setValue("Settings/autoCoolerBoostState", checked);
@@ -863,6 +896,10 @@ void MainWindow::on_autoCoolerBoostCheckBox_toggled(bool checked) {
 
 void MainWindow::on_autoCoolerBoostTempSpinBox_valueChanged(int value) const {
     Settings::setValue("Settings/autoCoolerBoostTemp", value);
+}
+
+void MainWindow::on_autoCoolerBoostAverageSpinBox_valueChanged(int value) const {
+    Settings::setValue("Settings/autoCoolerBoostAverageTime", value);
 }
 
 void MainWindow::on_keyboardBrightnessSlider_valueChanged(int value) const {

@@ -190,10 +190,6 @@ Make sure that either Power Profiles Daemon or TuneD is installed and restart th
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Turn on Cooler Boost when the CPU or GPU temperature goes above this value. It is turned off again once both are 10 °C lower, unless you turned it on yourself.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Auto Cooler Boost above</source>
         <translation type="unfinished"></translation>
     </message>
@@ -332,6 +328,22 @@ Check the &lt;About&gt; page for more info.</source>
     </message>
     <message>
         <source>OFF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;qt&gt;Turn on Cooler Boost when the CPU or GPU temperature, averaged over the time below, goes above this value. For Intel CPUs, the CPU temperature is the average of all cores. Cooler Boost is turned off again once both averages are 10 °C lower, unless you turned it on yourself.&lt;/qt&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;qt&gt;Average the temperatures over this time, so that short spikes don&apos;t turn on Cooler Boost.&lt;/qt&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>on average over</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> s</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
