@@ -1,7 +1,7 @@
 Name:           mcontrolcenter
 # The official package (teackot/msi COPR) has no epoch, so its updates can't replace this build
 Epoch:          1
-Version:        0.5.2
+Version:        0.5.3
 Release:        1%{?dist}
 Summary:        Application for changing the settings of MSI laptops
 License:        GPL-3.0-or-later
@@ -27,9 +27,10 @@ MControlCenter changes the settings of MSI laptops: performance mode, battery
 charge limit, fan curves, Cooler Boost, keyboard backlight and more. It uses
 the msi-ec driver, or the embedded controller directly through ec_sys.
 
-This build also turns Cooler Boost on by itself when the CPU or GPU gets hotter
-than a chosen temperature (90 °C by default), and off again once both have
-cooled down by 10 °C.
+This build also turns Cooler Boost on by itself when the average CPU or GPU
+temperature gets above a chosen value (90 °C by default), optionally only while
+the CPU or GPU is busy, and off again once both have cooled down by 10 °C and
+the load is over.
 
 %prep
 %autosetup
@@ -63,6 +64,11 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/mcontrolcenter
 %{_metainfodir}/mcontrolcenter.appdata.xml
 
 %changelog
+* Mon Nov 30 2026 Cursor Agent <cursoragent@cursor.com> - 1:0.5.3-1
+- Auto Cooler Boost: average the temperatures, use the average of the Intel CPU cores
+- Auto Cooler Boost: optional CPU and GPU usage conditions
+- Taller window for the new settings, wrap long tooltips
+
 * Sat Nov 28 2026 Cursor Agent <cursoragent@cursor.com> - 1:0.5.2-1
 - Turn Cooler Boost on automatically when the CPU or GPU gets too hot
 - Ignore EC data that was read before a later write

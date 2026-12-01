@@ -19,7 +19,7 @@ MControlCenter is a Free and Open Source GNU/Linux application that allows you t
  - Automatic mode switching (charger status/system power profile)
  - Change the maximum battery level limit
  - Advanced Fan Speed Control (Since version 0.4)
- - Automatic Cooler Boost when the CPU or GPU temperature goes above an adjustable limit
+ - Automatic Cooler Boost when the average CPU or GPU temperature goes above an adjustable limit, optionally only while the CPU or GPU is busy
  - Change other settings such as keyboard backlight mode, USB Power Share, etc.
 
 ## TODO
@@ -127,6 +127,8 @@ To fix this, you need to be using the Nvidia proprietary driver.
 Enable and start the `nvidia-powerd` service:
 1. `sudo systemctl enable --now nvidia-powerd`
 2. Reboot.
+
+Auto Cooler Boost reads the usage of Nvidia cards through the driver's NVML library (`libnvidia-ml.so.1`), so its GPU usage option also needs the proprietary driver.
 
 Laptops with **AMD** dGPUs (usually AMD Advantage models) don't need any steps, as power limits and smartshift functionality work correctly with each performance mode.
 
