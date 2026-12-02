@@ -16,6 +16,9 @@ All notable changes to this project will be documented in this file.
   - All the new settings are saved. Their text isn't translated yet
 - Made the window taller (600 instead of 480 pixels), so the Fan control tab fits the new rows without scrolling
 - Fixed long tooltips, like the one of Auto Cooler Boost, showing as a single line as wide as the screen; they now wrap
+- Fixed system updates replacing the RPM package with the official one from the teackot/msi COPR (version 0.5.1). Nobara's updater runs `dnf distro-sync`, which ignores the package's epoch
+  - The package now hides `mcontrolcenter` from all repositories with a DNF override (`/usr/share/dnf5/repos.override.d/50-mcontrolcenter.repo`), so only a local package can replace it. Other packages from the COPR, like `akmod-acpi_ec`, still update
+  - Removing the package removes the override too
 
 ## [0.5.2] 2026-11-28
 - Added Auto Cooler Boost, which turns Cooler Boost on by itself when the laptop gets hot

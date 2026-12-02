@@ -1,0 +1,6 @@
+# Keeps DNF from replacing this fork of MControlCenter with the official package
+# (teackot/msi COPR): a distro-sync, like the one Nobara's updater runs, ignores
+# the epoch and would downgrade it. DNF adds this to the excludes of every
+# repository; removing the mcontrolcenter package removes this file.
+[*]
+excludepkgs=mcontrolcenter
