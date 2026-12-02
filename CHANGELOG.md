@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+- Changed Auto Cooler Boost to go by average temperatures instead of momentary peaks, so short spikes no longer turn it on
+  - The CPU and GPU temperatures are averaged over an adjustable time ("on average over"): 30 seconds by default, from 5 seconds to 5 minutes
+  - After the app starts or the laptop wakes up, nothing is decided until there are readings for that whole time, so a single hot reading can't turn Cooler Boost on
+  - With Intel CPUs, the CPU temperature is now the average of all cores (from the `coretemp` driver) instead of the hottest spot. With other CPUs, it's still the temperature that msi-ec or the embedded controller reports
+- Added optional CPU and GPU usage conditions to Auto Cooler Boost, in new rows under its option on the Fan control tab
+  - "and CPU usage at least": Cooler Boost only turns on if the CPU usage (all cores together) has also been at or above a percentage for a set time. Off by default; 80% for 30 seconds when checked
+  - "and GPU usage at least": the same for the usage of an NVIDIA or AMD graphics card. With both options checked, either one is enough, and the GPU row reads "or GPU usage at least"
+  - Cooler Boost then stays on for the whole load: it turns off once the usage has been below the percentage for the same time and the temperatures are 10 °C under the threshold
+  - NVIDIA cards are read through the driver's NVML library (`libnvidia-ml.so.1`), AMD cards through the `amdgpu` driver. Intel graphics aren't read. When no card can be read, the GPU row is greyed out
+  - A sleeping graphics card counts as idle and is never woken up to read it. An awake card is read every 20 seconds, so the readings don't keep it from going back to sleep, and every 2 seconds while it's hot or the app's Cooler Boost is on
+  - All the new settings are saved. Their text isn't translated yet
+- Made the window taller (600 instead of 480 pixels), so the Fan control tab fits the new rows without scrolling
+- Fixed long tooltips, like the one of Auto Cooler Boost, showing as a single line as wide as the screen; they now wrap
+- Fixed system updates replacing the RPM package with the official one from the teackot/msi COPR (version 0.5.1). Nobara's updater runs `dnf distro-sync`, which ignores the package's epoch
+  - The package now hides `mcontrolcenter` from all repositories with a DNF override (`/usr/share/dnf5/repos.override.d/50-mcontrolcenter.repo`), so only a local package can replace it. Other packages from the COPR, like `akmod-acpi_ec`, still update
+  - Removing the package removes the override too
+- Fixed the README's command for installing the RPM package failing with "conflicting requests" when `scripts/` still had the packages of an earlier build. `scripts/build_rpm.sh` now removes them
+
 ## [0.5.2] 2026-11-28
 - Added Auto Cooler Boost, which turns Cooler Boost on by itself when the laptop gets hot
   - It turns on when the CPU or GPU temperature goes above a threshold: 90 °C by default, adjustable from 50 to 99 °C

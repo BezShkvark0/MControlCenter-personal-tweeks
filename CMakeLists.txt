@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(MControlCenter VERSION 0.5.2 LANGUAGES CXX)
+project(MControlCenter VERSION 0.5.3 LANGUAGES CXX)
 
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
@@ -28,6 +28,8 @@ set(PROJECT_SOURCES
     src/helper.cpp src/helper.h
     src/msi-ec_helper.cpp src/msi-ec_helper.h
     src/settings.cpp src/settings.h
+    src/temperaturemonitor.cpp src/temperaturemonitor.h
+    src/usagemonitor.cpp src/usagemonitor.h
     src/resources.qrc
 )
 

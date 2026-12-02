@@ -190,10 +190,6 @@ Make sure that either Power Profiles Daemon or TuneD is installed and restart th
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Turn on Cooler Boost when the CPU or GPU temperature goes above this value. It is turned off again once both are 10 °C lower, unless you turned it on yourself.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Auto Cooler Boost above</source>
         <translation type="unfinished"></translation>
     </message>
@@ -332,6 +328,50 @@ Check the &lt;About&gt; page for more info.</source>
     </message>
     <message>
         <source>OFF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;qt&gt;Turn on Cooler Boost when the CPU or GPU temperature, averaged over the time below, goes above this value. For Intel CPUs, the CPU temperature is the average of all cores. Cooler Boost is turned off again once both averages are 10 °C lower, unless you turned it on yourself.&lt;/qt&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;qt&gt;Average the temperatures over this time, so that short spikes don&apos;t turn on Cooler Boost.&lt;/qt&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>on average over</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;qt&gt;Only turn on Cooler Boost if the CPU usage (all cores together) has also been at or above this value for this long. Cooler Boost then stays on until the usage has been below this value for the same time and the temperatures are 10 °C under the threshold.&lt;/qt&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>and CPU usage at least</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>for</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;qt&gt;Only turn on Cooler Boost if the usage of an NVIDIA or AMD graphics card has also been at or above this value for this long. Cooler Boost then stays on until the usage has been below this value for the same time and the temperatures are 10 °C under the threshold. With both usage options checked, either one is enough. A sleeping graphics card counts as idle and isn&apos;t woken up to check it.&lt;/qt&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>and GPU usage at least</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>or GPU usage at least</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;qt&gt;GPU usage can&apos;t be read here. It can be read from AMD graphics cards, and from NVIDIA cards if the NVIDIA driver&apos;s NVML library (libnvidia-ml.so.1) is installed.&lt;/qt&gt;</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

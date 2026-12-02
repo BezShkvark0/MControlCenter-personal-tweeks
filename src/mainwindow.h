@@ -20,6 +20,8 @@
 #define MAINWINDOW_H
 
 #include "powermonitor.h"
+#include "temperaturemonitor.h"
+#include "usagemonitor.h"
 #include <QMainWindow>
 #include <QCloseEvent>
 #include <QSystemTrayIcon>
@@ -97,7 +99,16 @@ private:
 
     QTimer autoCoolerBoostTimer;
     bool coolerBoostAutoEnabled = false;
+    qint64 lastAutoCoolerBoostMs = 0;
+    CoreTemperature coreTemperature;
+    TemperatureAverage cpuTempAverage;
+    TemperatureAverage gpuTempAverage;
+    CpuUsage cpuUsage;
+    GpuUsage gpuUsage;
+    bool isGpuUsageShownAvailable = true;
     void autoCoolerBoostTimeout();
+    void clearAutoCoolerBoostReadings();
+    void updateAutoCoolerBoostControls();
 
     void createTrayIcon();
     void createActions();
@@ -147,6 +158,13 @@ private slots:
     void on_coolerBoostCheckBox_clicked(bool checked);
     void on_autoCoolerBoostCheckBox_toggled(bool checked);
     void on_autoCoolerBoostTempSpinBox_valueChanged(int value) const;
+    void on_autoCoolerBoostAverageSpinBox_valueChanged(int value) const;
+    void on_autoCoolerBoostCpuCheckBox_toggled(bool checked);
+    void on_autoCoolerBoostCpuUsageSpinBox_valueChanged(int value) const;
+    void on_autoCoolerBoostCpuTimeSpinBox_valueChanged(int value) const;
+    void on_autoCoolerBoostGpuCheckBox_toggled(bool checked);
+    void on_autoCoolerBoostGpuUsageSpinBox_valueChanged(int value) const;
+    void on_autoCoolerBoostGpuTimeSpinBox_valueChanged(int value) const;
 
     void on_keyboardBrightnessSlider_valueChanged(int value) const;
 

@@ -19,7 +19,7 @@ MControlCenter is a Free and Open Source GNU/Linux application that allows you t
  - Automatic mode switching (charger status/system power profile)
  - Change the maximum battery level limit
  - Advanced Fan Speed Control (Since version 0.4)
- - Automatic Cooler Boost when the CPU or GPU temperature goes above an adjustable limit
+ - Automatic Cooler Boost when the average CPU or GPU temperature goes above an adjustable limit, optionally only while the CPU or GPU is busy
  - Change other settings such as keyboard backlight mode, USB Power Share, etc.
 
 ## TODO
@@ -128,6 +128,8 @@ Enable and start the `nvidia-powerd` service:
 1. `sudo systemctl enable --now nvidia-powerd`
 2. Reboot.
 
+Auto Cooler Boost reads the usage of Nvidia cards through the driver's NVML library (`libnvidia-ml.so.1`), so its GPU usage option also needs the proprietary driver.
+
 Laptops with **AMD** dGPUs (usually AMD Advantage models) don't need any steps, as power limits and smartshift functionality work correctly with each performance mode.
 
 ### Laptops with RGB keyboards
@@ -181,7 +183,9 @@ Open a terminal in the repository folder, then run:
 3. `scripts/build_rpm.sh`
 4. `sudo dnf install ./scripts/mcontrolcenter-*.x86_64.rpm`
 
-The package is built from the last commit, and installs over the generic installer's files. To remove it: `sudo dnf remove mcontrolcenter`
+The package is built from the last commit, and replaces the packages of earlier builds in `scripts/`. It installs over the generic installer's files and over the official package from the teackot/msi COPR. While it's installed, DNF doesn't take `mcontrolcenter` from any repository, so system updates, including Nobara's updater (which runs `dnf distro-sync`), can't swap it back for the official package. Other packages from the COPR, like `akmod-acpi_ec`, still update.
+
+To remove it: `sudo dnf remove mcontrolcenter`. If the COPR is enabled, `sudo dnf install mcontrolcenter` then installs the official package again.
 
 ## Launch MControlCenter on session startup
 
