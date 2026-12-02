@@ -19,6 +19,7 @@ All notable changes to this project will be documented in this file.
 - Fixed system updates replacing the RPM package with the official one from the teackot/msi COPR (version 0.5.1). Nobara's updater runs `dnf distro-sync`, which ignores the package's epoch
   - The package now hides `mcontrolcenter` from all repositories with a DNF override (`/usr/share/dnf5/repos.override.d/50-mcontrolcenter.repo`), so only a local package can replace it. Other packages from the COPR, like `akmod-acpi_ec`, still update
   - Removing the package removes the override too
+- Fixed the README's command for installing the RPM package failing with "conflicting requests" when `scripts/` still had the packages of an earlier build. `scripts/build_rpm.sh` now removes them
 
 ## [0.5.2] 2026-11-28
 - Added Auto Cooler Boost, which turns Cooler Boost on by itself when the laptop gets hot

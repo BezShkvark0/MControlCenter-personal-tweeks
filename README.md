@@ -183,7 +183,7 @@ Open a terminal in the repository folder, then run:
 3. `scripts/build_rpm.sh`
 4. `sudo dnf install ./scripts/mcontrolcenter-*.x86_64.rpm`
 
-The package is built from the last commit, and installs over the generic installer's files and over the official package from the teackot/msi COPR. While it's installed, DNF doesn't take `mcontrolcenter` from any repository, so system updates, including Nobara's updater (which runs `dnf distro-sync`), can't swap it back for the official package. Other packages from the COPR, like `akmod-acpi_ec`, still update.
+The package is built from the last commit, and replaces the packages of earlier builds in `scripts/`. It installs over the generic installer's files and over the official package from the teackot/msi COPR. While it's installed, DNF doesn't take `mcontrolcenter` from any repository, so system updates, including Nobara's updater (which runs `dnf distro-sync`), can't swap it back for the official package. Other packages from the COPR, like `akmod-acpi_ec`, still update.
 
 To remove it: `sudo dnf remove mcontrolcenter`. If the COPR is enabled, `sudo dnf install mcontrolcenter` then installs the official package again.
 
